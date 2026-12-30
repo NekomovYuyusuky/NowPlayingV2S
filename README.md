@@ -1,7 +1,6 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 ![GitHub release](https://img.shields.io/github/release/tumugin/NowPlayingV2.svg)
-![Github All Releases](https://img.shields.io/github/downloads/tumugin/NowPlayingV2/total.svg)
-[![Build status](https://ci.appveyor.com/api/projects/status/1336dspwjeqeuenj/branch/master?svg=true)](https://ci.appveyor.com/project/tumugin/nowplayingv2)
+[![build](https://github.com/NekomovYuyusuky/NowPlayingV2S/actions/workflows/build.yml/badge.svg)](https://github.com/NekomovYuyusuky/NowPlayingV2S/actions/workflows/build.yml)
 
 # NowPlayingV2S(なうぷれV2S)
 NowPlayingV2のフォークです。
