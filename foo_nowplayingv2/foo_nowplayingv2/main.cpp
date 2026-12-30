@@ -1,11 +1,54 @@
 ﻿#include "stdafx.h"
 #include "main.h"
-#include <QtCore/QString>
-#include <QtCore/QJsonObject>
-#include <QtCore/QJsonDocument>
-#include <QtNetwork/QLocalSocket>
+#include "util.h"
+#include <windows.h>
 
-DECLARE_COMPONENT_VERSION("foo_nowplayingv2", "1.5", "plugin for NowPlayingTunesV2");
+DECLARE_COMPONENT_VERSION("foo_nowplayingv2", "1.6", "plugin for NowPlayingV2S");
+
+namespace
+{
+	const wchar_t* const kPipeName = L"\\\\.\\pipe\\NowPlayingV2SPIPE";
+
+	// Writes the whole payload to the named pipe, waiting up to 1 second
+	// for the server. Runs on a worker thread.
+	void send_to_pipe(const std::string& payload)
+	{
+		if (!WaitNamedPipeW(kPipeName, 1000))
+		{
+			console::print("[foo_nowplayingv2] could not connect to pipe.");
+			return;
+		}
+		HANDLE pipe = CreateFileW(kPipeName, GENERIC_WRITE, 0, NULL, OPEN_EXISTING, 0, NULL);
+		if (pipe == INVALID_HANDLE_VALUE)
+		{
+			console::print("[foo_nowplayingv2] could not open pipe.");
+			return;
+		}
+		bool failed = false;
+		std::size_t sent = 0;
+		while (sent < payload.size())
+		{
+			DWORD written = 0;
+			if (!WriteFile(pipe, payload.data() + sent,
+				static_cast<DWORD>(payload.size() - sent), &written, NULL) || written == 0)
+			{
+				failed = true;
+				break;
+			}
+			sent += written;
+		}
+		CloseHandle(pipe);
+		if (failed)
+		{
+			console::print("[foo_nowplayingv2] failed to write to pipe.");
+		}
+	}
+
+	std::string meta_value(const file_info_impl& info, const char* key)
+	{
+		return info.meta_exists(key) ? std::string(info.meta_get(key, 0)) : std::string();
+	}
+}
 
 void MinatoYukina::on_init()
 {
@@ -34,20 +77,18 @@ void play_callback_minato_yukina::on_playback_new_track(metadb_handle_ptr p_trac
 	pfc::list_single_ref_t<metadb_handle_ptr> trackList(p_track);
 	pfc::list_single_ref_t<GUID> guidList(album_art_ids::cover_front);
 	auto iPtr = static_api_ptr_t<album_art_manager_v3>()->open_v3(trackList, guidList, NULL, abortCallback);
-	QByteArray qCoverAry;
+	std::string coverData;
 	try
 	{
 		auto dataPtr = iPtr->query(album_art_ids::cover_front, abortCallback);
-		auto memPtr = dataPtr->get_ptr();
 #ifdef _DEBUG
 		std::stringstream ss;
-		ss << memPtr;
+		ss << dataPtr->get_ptr();
 		console::print((std::string("[foo_nowplayingv2] cover address:") + ss.str()).c_str());
 		console::print((std::string("[foo_nowplayingv2] cover size:") + std::to_string(dataPtr->get_size())).c_str());
 #endif
-		std::unique_ptr<char[]> coverDataPtr(new char[dataPtr->get_size()]);
-		memcpy(coverDataPtr.get(), dataPtr->get_ptr(), dataPtr->get_size());
-		qCoverAry = QByteArray::QByteArray(coverDataPtr.get(), dataPtr->get_size());
+		coverData.assign(static_cast<const char*>(dataPtr->get_ptr()),
+			static_cast<std::size_t>(dataPtr->get_size()));
 	}
 	catch (exception_album_art_not_found)
 	{
@@ -55,30 +96,19 @@ void play_callback_minato_yukina::on_playback_new_track(metadb_handle_ptr p_trac
 		console::print("[foo_nowplayingv2] albumart not found.");
 #endif
 	}
-	QJsonObject jsonObj{
-		{"title", fileInfo->meta_exists("TITLE") ? QString(fileInfo->meta_get("TITLE", 0)) : ""},
-		{"album", fileInfo->meta_exists("ALBUM") ? QString(fileInfo->meta_get("ALBUM", 0)) : ""},
-		{"artist", fileInfo->meta_exists("ARTIST") ? QString(fileInfo->meta_get("ARTIST", 0)) : ""},
-		{"albumartist", fileInfo->meta_exists("ALBUM ARTIST") ? QString(fileInfo->meta_get("ALBUM ARTIST", 0)) : ""},
-		{"composer", fileInfo->meta_exists("COMPOSER") ? QString(fileInfo->meta_get("COMPOSER", 0)) : ""},
-		{"year", fileInfo->meta_exists("DATE") ? QString(fileInfo->meta_get("DATE", 0)) : ""},
-		{"albumart", QString(qCoverAry.toBase64())}
-	};
-	QJsonDocument jsonDoc(jsonObj);
-	QByteArray sendAry = jsonDoc.toJson();
+	std::string json = "{"
+		"\"title\":\"" + foo_nowplayingv2::json_escape(meta_value(*fileInfo, "TITLE")) + "\","
+		"\"album\":\"" + foo_nowplayingv2::json_escape(meta_value(*fileInfo, "ALBUM")) + "\","
+		"\"artist\":\"" + foo_nowplayingv2::json_escape(meta_value(*fileInfo, "ARTIST")) + "\","
+		"\"albumartist\":\"" + foo_nowplayingv2::json_escape(meta_value(*fileInfo, "ALBUM ARTIST")) + "\","
+		"\"composer\":\"" + foo_nowplayingv2::json_escape(meta_value(*fileInfo, "COMPOSER")) + "\","
+		"\"year\":\"" + foo_nowplayingv2::json_escape(meta_value(*fileInfo, "DATE")) + "\","
+		"\"albumart\":\"" + foo_nowplayingv2::base64_encode(coverData.data(), coverData.size()) + "\""
+		"}";
 	//start send thread
-	//copy sendary in lambda
-	std::thread([sendAry]
+	//copy payload into the lambda
+	std::thread([json]
 	{
-		QLocalSocket localSocket;
-		localSocket.connectToServer("NowPlayingV2SPIPE", QIODevice::WriteOnly);
-		if (!localSocket.waitForConnected(1000))
-		{
-			console::print("[foo_nowplayingv2] could not connect to socket.");
-			return;
-		}
-		localSocket.write(sendAry);
-		localSocket.waitForBytesWritten(5000);
-		localSocket.disconnectFromServer();
+		send_to_pipe(json);
 	}).detach();
 }
