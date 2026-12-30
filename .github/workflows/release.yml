@@ -1,0 +1,58 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Test
+        run: dotnet test NowPlayingV2UTest/NowPlayingV2UTest.csproj --filter "Category!=PluginTest" --nologo
+
+      - name: Publish app
+        run: dotnet publish NowPlayingV2S/NowPlayingV2S.csproj -c Release -r win-x64 --self-contained true --nologo -o publish/app
+
+      - name: Build foobar2000 plugin
+        shell: pwsh
+        run: |
+          $msbuild = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -requires Microsoft.Component.MSBuild -find "MSBuild\**\Bin\MSBuild.exe" | Select-Object -First 1
+          & $msbuild foo_nowplayingv2\foo_nowplayingv2\foo_nowplayingv2.vcxproj /p:Configuration=Release /p:Platform=Win32 /p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0 /nologo "/flp:logfile=msbuild.log;verbosity=normal"
+          if ($LASTEXITCODE -ne 0) {
+            if (Test-Path msbuild.log) {
+              Select-String -Path msbuild.log -Pattern "error" -CaseSensitive:$false |
+                Select-Object -First 40 |
+                ForEach-Object { Write-Host "::error::$($_.Line.Trim())" }
+            }
+            exit 1
+          }
+
+      - name: Package assets
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Compress-Archive -Path publish/app/* -DestinationPath dist/NowPlayingV2S-win-x64.zip
+          Get-ChildItem -Recurse -Filter foo_nowplayingv2.dll foo_nowplayingv2 | Copy-Item -Destination dist
+          if (-not (Get-ChildItem dist -Filter foo_nowplayingv2.dll)) {
+            throw "foo_nowplayingv2.dll not found after build"
+          }
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/NowPlayingV2S-win-x64.zip
+            dist/foo_nowplayingv2.dll
+          generate_release_notes: true

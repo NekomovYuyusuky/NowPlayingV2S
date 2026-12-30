@@ -5,7 +5,7 @@
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <UseWPF>true</UseWPF>
     <ApplicationIcon>UI\NotifyIcon\nowplayingv2.ico</ApplicationIcon>
-    <Version>1.6.0</Version>
+    <Version>2.0.0</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <LangVersion>12.0</LangVersion>
     <Nullable>enable</Nullable>

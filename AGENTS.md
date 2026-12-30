@@ -16,6 +16,8 @@ tumugin/NowPlayingV2 のフォーク。Spotifyからも曲情報を拾えるよ�
 ## CI
 
 - GitHub Actions（.github/workflows/build.yml）が master への push・pull_request・手動実行（workflow_dispatch）で動く
+- release.yml は v タグの push で動く。本体+プラグインをビルドし GitHub Release に
+  NowPlayingV2S-win-x64.zip と foo_nowplayingv2.dll をアップロードする（permissions: contents: write が必要）
 - ステップ: テスト（PluginTest除外）→ 本体 publish（win-x64自己完結）→ プラグイン MSBuild → artifact アップロード
 - artifact名 NowPlayingV2S に publish/app と publish/plugin/foo_nowplayingv2.dll が入る
 - プラグインは Win32・v143・WindowsTargetPlatformVersion=10.0 でビルドする（x64は不可。SDK側プロジェクトが
