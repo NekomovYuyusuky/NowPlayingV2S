@@ -1,10 +1,9 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
-using System.Runtime.Serialization.Formatters.Binary;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -25,6 +24,24 @@ namespace NowPlayingCore.NowPlaying
         [JsonProperty("group")] public string Group { get; protected set; }
 
         private Bitmap? cacheBitmap = null;
+
+        /// <summary>Creates a SongInfo in-process (e.g. from the Spotify sources).</summary>
+        public SongInfo(string? title, string? artist, string? album, string? albumArtist,
+            string? albumArtBase64, string? year,
+            string? trackCount = null, string? composer = null, string? group = null,
+            string? albumArtPath = null)
+        {
+            Title = title ?? "";
+            Artist = artist ?? "";
+            Album = album ?? "";
+            AlbumArtist = albumArtist ?? "";
+            AlbumArtBase64 = albumArtBase64 ?? "";
+            Year = year ?? "";
+            TrackCount = trackCount ?? "";
+            Composer = composer ?? "";
+            Group = group ?? "";
+            AlbumArtPath = albumArtPath ?? "";
+        }
 
 #nullable disable
         public SongInfo()
@@ -100,13 +117,10 @@ namespace NowPlayingCore.NowPlaying
 
         public object Clone()
         {
-            using (var ms = new MemoryStream())
-            {
-                var bformatter = new BinaryFormatter();
-                bformatter.Serialize(ms, this);
-                ms.Position = 0;
-                return bformatter.Deserialize(ms);
-            }
+            // Manual clone (BinaryFormatter is removed in modern .NET).
+            // The cached album-art bitmap is intentionally not shared.
+            return new SongInfo(Title, Artist, Album, AlbumArtist, AlbumArtBase64, Year,
+                TrackCount, Composer, Group, AlbumArtPath);
         }
     }
 }

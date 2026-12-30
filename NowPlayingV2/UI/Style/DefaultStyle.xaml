@@ -1,4 +1,4 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:local="clr-namespace:NowPlayingV2.UI.Style">
     <Style TargetType="{x:Type Control}" x:Key="baseStyle">
@@ -7,5 +7,14 @@
     <Style TargetType="{x:Type Label}" BasedOn="{StaticResource baseStyle}"></Style>
     <Style TargetType="{x:Type Button}" BasedOn="{StaticResource baseStyle}">
         <Setter Property="Foreground" Value="Black" />
+    </Style>
+
+    <!-- MahApps.Metro 1.x key compatibility (renamed in 2.x) -->
+    <SolidColorBrush x:Key="AccentColorBrush" Color="{DynamicResource MahApps.Colors.Accent}" />
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="{DynamicResource MahApps.Colors.ThemeBackground}" />
+    <Style TargetType="{x:Type Button}" x:Key="AccentedSquareButtonStyle" BasedOn="{StaticResource baseStyle}">
+        <Setter Property="Background" Value="{DynamicResource MahApps.Brushes.Accent}" />
+        <Setter Property="Foreground" Value="{DynamicResource MahApps.Brushes.IdealForeground}" />
+        <Setter Property="BorderThickness" Value="0" />
     </Style>
 </ResourceDictionary>
