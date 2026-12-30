@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
 using NowPlayingCore.NowPlaying;
@@ -21,6 +22,9 @@ namespace NowPlayingV2.Spotify
         private static readonly object Gate = new object();
 
         private static bool wired;
+        private static bool pipeWired;
+        private static readonly Dictionary<SpotifySourceKind, (string? Key, bool Playing)> LastCandidate =
+            new Dictionary<SpotifySourceKind, (string?, bool)>();
         private static bool smtcRunning;
         private static string? cachedArtUrl;
         private static string cachedArtBase64 = "";
@@ -47,6 +51,7 @@ namespace NowPlayingV2.Spotify
             lock (Gate)
             {
                 WireOnce();
+                WirePipeOnce();
                 var config = ConfigStore.StaticConfig;
 
                 if (config.EnableSpotifySmtc && !smtcRunning)
@@ -107,10 +112,29 @@ namespace NowPlayingV2.Spotify
             WebApi.StatusChanged += SetStatus;
         }
 
+        private static void WirePipeOnce()
+        {
+            if (pipeWired) return;
+            var listener = PipeListener.StaticPipeListener;
+            if (listener == null) return;
+            pipeWired = true;
+            listener.OnPipeMusicPlay += song => Arbitrator.NoteExternalEmission(song);
+        }
+
         private static async Task OnCandidateAsync(SpotifySourceKind source, SongInfo? song,
             bool isPlaying, string? albumArtUrl)
         {
-            var accepted = Arbitrator.Offer(source, song, isPlaying, DateTimeOffset.UtcNow);
+            // A transition is a resume or a track change, as opposed to a
+            // heartbeat/poll re-offer of the same playing track.
+            var key = song != null ? SpotifyArbitrator.TrackKey(song) : null;
+            bool isTransition;
+            lock (Gate)
+            {
+                LastCandidate.TryGetValue(source, out var prev);
+                isTransition = isPlaying && song != null && (!prev.Playing || prev.Key != key);
+                LastCandidate[source] = (key, isPlaying && song != null);
+            }
+            var accepted = Arbitrator.Offer(source, song, isPlaying, DateTimeOffset.UtcNow, isTransition);
             if (accepted == null) return;
 
             var finalSong = accepted;

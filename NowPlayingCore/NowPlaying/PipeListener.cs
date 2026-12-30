@@ -29,6 +29,10 @@ namespace NowPlayingCore.NowPlaying
         public delegate void OnMusicPlayDelegate(SongInfo songInfo);
         public event OnMusicPlayDelegate OnMusicPlay = (songInfo) => { };
 
+        /// <summary>Fired only for songs received via the named pipe
+        /// (external players), not for in-process EmitSongInfo calls.</summary>
+        public event OnMusicPlayDelegate OnPipeMusicPlay = (songInfo) => { };
+
         //property
         public SongInfo? LastPlayedSong { get; private set; } = null;
 
@@ -83,7 +87,11 @@ namespace NowPlayingCore.NowPlaying
                             var bary = memstream.ToArray();
                             var rawjson = System.Text.Encoding.UTF8.GetString(bary);
                             var sinfo = JsonConvert.DeserializeObject<SongInfo>(rawjson);
-                            if (sinfo != null) EmitSongInfo(sinfo);
+                            if (sinfo != null)
+                            {
+                                OnPipeMusicPlay(sinfo);
+                                EmitSongInfo(sinfo);
+                            }
                         }, null);
 
                         //Wait for stop event

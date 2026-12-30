@@ -141,7 +141,10 @@ namespace NowPlayingV2.Spotify
                     return;
                 }
 
-                var props = await current.TryGetMediaPropertiesAsync();
+                var propsTask = current.TryGetMediaPropertiesAsync().AsTask();
+                if (await Task.WhenAny(propsTask, Task.Delay(TimeSpan.FromSeconds(5))) != propsTask)
+                    return;
+                var props = await propsTask;
                 if (props == null || string.IsNullOrWhiteSpace(props.Title))
                 {
                     Candidate?.Invoke(null, false);
@@ -174,7 +177,10 @@ namespace NowPlayingV2.Spotify
             if (thumbnail == null) return "";
             try
             {
-                using var stream = await thumbnail.OpenReadAsync();
+                var openTask = thumbnail.OpenReadAsync().AsTask();
+                if (await Task.WhenAny(openTask, Task.Delay(TimeSpan.FromSeconds(5))) != openTask)
+                    return "";
+                using var stream = await openTask;
                 if (stream == null || stream.Size == 0 || stream.Size > 5 * 1024 * 1024) return "";
                 var reader = new DataReader(stream.GetInputStreamAt(0));
                 await reader.LoadAsync((uint)stream.Size);

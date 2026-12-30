@@ -35,6 +35,7 @@ namespace NowPlayingCore.Spotify
         private readonly List<KeyValuePair<string, DateTimeOffset>> emittedHistory =
             new List<KeyValuePair<string, DateTimeOffset>>();
         private bool smtcPlaying;
+        private bool externalIntervened;
         private DateTimeOffset smtcLastPlayingAt;
 
         public SpotifyArbitrator(TimeSpan? dedupeWindow = null, TimeSpan? smtcActiveWindow = null)
@@ -62,7 +63,23 @@ namespace NowPlayingCore.Spotify
         /// Feeds one candidate. Returns the SongInfo to emit, or null to suppress.
         /// Pass song=null with isPlaying=false for "no session / nothing playing".
         /// </summary>
-        public SongInfo? Offer(SpotifySourceKind source, SongInfo? song, bool isPlaying, DateTimeOffset now)
+        /// <summary>
+        /// Records that a non-Spotify source (e.g. foobar2000 via the pipe)
+        /// emitted a track. After that, a Spotify track that was emitted
+        /// before may emit again on a genuine playback transition (resume /
+        /// track change), instead of being suppressed as a duplicate
+        /// forever. Heartbeat/poll re-offers still do not re-emit.
+        /// </summary>
+        public void NoteExternalEmission(SongInfo song)
+        {
+            lock (gate)
+            {
+                if (TrackKey(song) != lastEmittedKey) externalIntervened = true;
+            }
+        }
+
+        public SongInfo? Offer(SpotifySourceKind source, SongInfo? song, bool isPlaying, DateTimeOffset now,
+            bool isTransition = false)
         {
             lock (gate)
             {
@@ -84,11 +101,17 @@ namespace NowPlayingCore.Spotify
                 // Never emit the same track twice in a row (a long track
                 // re-offered by heartbeat/polling must not re-post), and
                 // suppress quick A-B-A flips within the dedupe window.
-                if (key == lastEmittedKey) return null;
+                // Exception: returning to Spotify after another player
+                // (pipe source) emitted in between is a genuine switch,
+                // not a duplicate.
+                var intentionalReturn = isTransition && externalIntervened;
+                if (key == lastEmittedKey && !intentionalReturn) return null;
                 emittedHistory.RemoveAll(e => now - e.Value >= dedupeWindow);
-                if (emittedHistory.Exists(e => e.Key == key)) return null;
+                if (!intentionalReturn && emittedHistory.Exists(e => e.Key == key)) return null;
 
                 lastEmittedKey = key;
+                externalIntervened = false;
+                emittedHistory.RemoveAll(e => e.Key == key);
                 emittedHistory.Add(new KeyValuePair<string, DateTimeOffset>(key, now));
                 return song;
             }
@@ -111,6 +134,7 @@ namespace NowPlayingCore.Spotify
                 lastEmittedKey = null;
                 emittedHistory.Clear();
                 smtcPlaying = false;
+                externalIntervened = false;
             }
         }
     }

@@ -137,6 +137,29 @@ namespace NowPlayingV2UTest
         }
 
         [Fact]
+        public void ReturnAfterExternalPlayerReEmitsOnTransition()
+        {
+            var arb = new SpotifyArbitrator();
+            Assert.NotNull(arb.Offer(SpotifySourceKind.Smtc, Song("A"), true, T0, isTransition: true));
+            // foobar2000 (pipe) plays something else in between.
+            arb.NoteExternalEmission(Song("X"));
+            // Heartbeat re-offer of the still-playing Spotify track: no re-emit.
+            Assert.Null(arb.Offer(SpotifySourceKind.Smtc, Song("A"), true, T0.AddSeconds(30)));
+            // User pauses Spotify, then resumes it: genuine switch back.
+            Assert.Null(arb.Offer(SpotifySourceKind.Smtc, null, false, T0.AddSeconds(40)));
+            Assert.NotNull(arb.Offer(SpotifySourceKind.Smtc, Song("A"), true, T0.AddSeconds(50), isTransition: true));
+        }
+
+        [Fact]
+        public void ResumeSameTrackWithoutExternalPlayerDoesNotReEmit()
+        {
+            var arb = new SpotifyArbitrator();
+            Assert.NotNull(arb.Offer(SpotifySourceKind.Smtc, Song("A"), true, T0, isTransition: true));
+            Assert.Null(arb.Offer(SpotifySourceKind.Smtc, null, false, T0.AddSeconds(30)));
+            Assert.Null(arb.Offer(SpotifySourceKind.Smtc, Song("A"), true, T0.AddSeconds(40), isTransition: true));
+        }
+
+        [Fact]
         public void PausedNeverEmits()
         {
             var arb = new SpotifyArbitrator();
