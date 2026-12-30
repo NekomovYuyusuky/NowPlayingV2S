@@ -119,9 +119,10 @@ namespace NowPlayingV2.Spotify
                     throw new TimeoutException("Spotify認可がタイムアウトしました(5分)。もう一度お試しください。");
                 context = await getContext;
             }
-            finally
+            catch
             {
                 try { listener.Stop(); } catch { /* already stopped */ }
+                throw;
             }
 
             var query = context.Request.QueryString;
@@ -138,6 +139,10 @@ namespace NowPlayingV2.Spotify
             context.Response.ContentLength64 = body.Length;
             await context.Response.OutputStream.WriteAsync(body, 0, body.Length);
             context.Response.Close();
+            // Stop only after the response is written: stopping the listener
+            // first disposes the bound handle and the write fails with
+            // ObjectDisposedException (ThreadPoolBoundHandle).
+            try { listener.Stop(); } catch { /* already stopped */ }
 
             if (!string.IsNullOrEmpty(error))
                 throw new InvalidOperationException($"Spotify認可が拒否されました: {error}");
