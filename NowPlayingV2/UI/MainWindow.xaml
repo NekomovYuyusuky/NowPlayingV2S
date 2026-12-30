@@ -54,7 +54,6 @@
                                     <Label>
                                         <TextBlock TextWrapping="WrapWithOverflow">
                                             ・アカウントは上のメニューの「アカウント」から追加することができます。<LineBreak />
-                                            ・iTunesを使用する場合は基本設定からプラグインを有効化する必要があります。<LineBreak />
                                             ・次回起動時からはタスクトレイに格納された状態でアプリケーションが起動します。また、この画面はタスクトレイアイコンを右クリックして表示されるメニューからいつでも呼び出すことができます。<LineBreak />
                                             ・設定はアプリケーション終了時に自動的に保存されます。
                                         </TextBlock>
@@ -102,9 +101,6 @@
                                             $Artist:アーティスト名  $AlbumArtist:アルバムアーティスト  $Album:アルバム  $Title:タイトル  $PCount:再生回数  $Composer:作曲家  $Year:リリース年  $Group:グループ  改行:Enterキーで改行可能
                                         </TextBlock>
                                     </Label>
-                                    <Label Content="プラグインの設定" FontSize="20" FontWeight="Bold" />
-                                    <CheckBox Content="[※要再起動]アプリケーション起動時にiTunes接続用プロセス(iTunesNPPlugin.exe)を起動する"
-                                              IsChecked="{Binding EnableITunesPlugin}" />
                                     <Label Content="Spotifyの設定" FontSize="20" FontWeight="Bold" />
                                     <CheckBox Content="Spotifyデスクトップアプリの再生を拾う(Windowsメディアコントロール経由)"
                                               IsChecked="{Binding EnableSpotifySmtc}"

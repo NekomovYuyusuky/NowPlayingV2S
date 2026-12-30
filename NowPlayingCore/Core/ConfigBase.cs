@@ -22,7 +22,6 @@ namespace NowPlayingCore.Core
         public bool EnableNoAlbumArtworkOnSameAlbum { get; set; } = false;
         public bool EnableNoTweetOnSameAlbum { get; set; } = false;
         public bool EnableAutoDeleteText140 { get; set; } = false;
-        public bool EnableITunesPlugin { get; set; } = false;
         // Spotify (main-app integration; no extra resident process)
         public bool EnableSpotifySmtc { get; set; } = true;
         public bool EnableSpotifyWebApi { get; set; } = false;

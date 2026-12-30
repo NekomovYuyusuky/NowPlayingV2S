@@ -1,6 +1,5 @@
 # ビルド対象プロジェクト(.NET Framework)
 $projects = @(
-    "./iTunesNPPlugin/iTunesNPPlugin.csproj", # ビルドにiTunes必須
     "./MusicBeeNPPlugin/MusicBeeNPPlugin.csproj"
 )
 foreach ($project in $projects) {
@@ -18,8 +17,6 @@ dotnet publish ./NowPlayingV2/NowPlayingV2.csproj --self-contained --runtime win
 cp ./MusicBeeNPPlugin/bin/Release/mb_MusicBeeNPPlugin.dll ./NowPlayingV2/bin/release-portable/
 cp ./MusicBeeNPPlugin/bin/Release/mb_MusicBeeNPPlugin.dll ./NowPlayingV2/bin/release-contained/
 
-cp ./NowPlayingV2/bin/Release/netcoreapp3.0/iTunesNPPlugin* ./NowPlayingV2/bin/release-portable/
-cp ./NowPlayingV2/bin/Release/netcoreapp3.0/iTunesNPPlugin* ./NowPlayingV2/bin/release-contained/
 
 cp ./foo_nowplayingv2/foo_nowplayingv2/Release/foo_nowplayingv2.dll ./NowPlayingV2/bin/release-portable/
 cp ./foo_nowplayingv2/foo_nowplayingv2/Release/foo_nowplayingv2.dll ./NowPlayingV2/bin/release-contained/

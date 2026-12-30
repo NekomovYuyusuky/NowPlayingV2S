@@ -38,8 +38,6 @@ namespace NowPlayingV2
             NotifyIconManager.NotifyIconSingleton.InitIcon();
             //Check update
             new UpdateChecker(NotifyIconManager.NotifyIconSingleton).CheckUpdateAsync();
-            //Start iTunes Plugin
-            Plugin.ITunesPlugin.Start();
             //Start Spotify sources (SMTC / Web API, per settings)
             SpotifyCoordinator.Start();
         }
@@ -54,8 +52,6 @@ namespace NowPlayingV2
             AutoTweet.AutoTweetSingleton.StopAllTask();
             //Delete Icon
             NotifyIconManager.NotifyIconSingleton.DeleteIcon();
-            //Stop iTunes Plugin
-            Plugin.ITunesPlugin.Exit();
             //Stop Spotify sources
             SpotifyCoordinator.Stop();
         }
