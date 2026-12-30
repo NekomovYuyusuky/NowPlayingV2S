@@ -23,7 +23,7 @@ jobs:
         run: dotnet test NowPlayingV2UTest/NowPlayingV2UTest.csproj --filter "Category!=PluginTest" --nologo
 
       - name: Publish app
-        run: dotnet publish NowPlayingV2/NowPlayingV2.csproj -c Release -r win-x64 --self-contained true --nologo -o publish/app
+        run: dotnet publish NowPlayingV2S/NowPlayingV2S.csproj -c Release -r win-x64 --self-contained true --nologo -o publish/app
 
       - name: Build foobar2000 plugin
         shell: pwsh

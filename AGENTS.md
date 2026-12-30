@@ -7,10 +7,10 @@ tumugin/NowPlayingV2 のフォーク。Spotifyからも曲情報を拾えるよ�
 ## ビルド
 
 - 公式 .NET SDK 10.0.405 が ~/.dotnet にある（Ubuntu版dotnetはWindowsDesktop SDKが無く使えない）
-- 本体: ~/.dotnet/dotnet build NowPlayingV2/NowPlayingV2.csproj -p:EnableWindowsTargeting=true
+- 本体: ~/.dotnet/dotnet build NowPlayingV2S/NowPlayingV2S.csproj -p:EnableWindowsTargeting=true
 - テスト: ~/.dotnet/dotnet test NowPlayingV2UTest/NowPlayingV2UTest.csproj --filter "Category!=PluginTest"
   （PluginTestは実プラグインからのパイプ送信を待つ手動テスト）
-- 発行: ~/.dotnet/dotnet publish NowPlayingV2/NowPlayingV2.csproj -c Release -r win-x64 --self-contained true -p:EnableWindowsTargeting=true
+- 発行: ~/.dotnet/dotnet publish NowPlayingV2S/NowPlayingV2S.csproj -c Release -r win-x64 --self-contained true -p:EnableWindowsTargeting=true
 - 実行・実機確認はWindows側。WSLではビルドと単体テストまで
 
 ## CI
@@ -25,12 +25,13 @@ tumugin/NowPlayingV2 のフォーク。Spotifyからも曲情報を拾えるよ�
 
 ## 構造
 
-- 本体 NowPlayingV2 (WPF, net10.0-windows10.0.19041.0) + NowPlayingCore (netstandard2.1、Linuxでテスト可能に維持)
+- 本体 NowPlayingV2S (WPF, net10.0-windows10.0.19041.0。exe名は AssemblyName=NowPlayingV2S。
+  名前空間は旧来どおり NowPlayingV2) + NowPlayingCore (netstandard2.1、Linuxでテスト可能に維持)
 - プレイヤー側プラグインは曲情報JSONを名前付きパイプ NowPlayingV2SPIPE へ送る
   キー: title / albumartist / artist / trackcount / album / albumart(base64) / composer / year / group
 - 受信は NowPlayingCore/NowPlaying/PipeListener.cs、投稿は AutoTweet.cs（Mastodon）
 - 本体内ソースは PipeListener.EmitSongInfo() で同じ経路へ発行する
-- 設定は NowPlayingCore/Core/ConfigBase.cs、起動処理は NowPlayingV2/App.xaml.cs
+- 設定は NowPlayingCore/Core/ConfigBase.cs、起動処理は NowPlayingV2S/App.xaml.cs
   設定ファイルは実行ファイル直下の config.json（既存形式と互換維持。
   旧版のTwitterアカウント情報は ConfigStore.LoadConfig() で読み込み時に除外する）
 
