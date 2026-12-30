@@ -48,29 +48,36 @@ namespace NowPlayingCore.NowPlaying
 
         //pipe listener
         private readonly ManualResetEvent stopEvent = new ManualResetEvent(false);
-        private readonly AutoResetEvent streamStopWait = new AutoResetEvent(false);
-        private Task? listenerTask = null;
+        private readonly List<Task> listenerTasks = new List<Task>();
+
+        // Current pipe name, plus the pre-rename name so an older
+        // foobar2000 plugin keeps working until it is rebuilt.
+        private static readonly string[] PipeNames = { "NowPlayingV2SPIPE", "NowPlayingTunesV2PIPE" };
+
         public void StartPipeListener()
         {
-            //do not start more than 1 task.
-            if (!new TaskStatus?[] { TaskStatus.RanToCompletion, TaskStatus.Faulted, TaskStatus.WaitingForChildrenToComplete, null }.Contains(listenerTask?.Status)) return;
-            listenerTask = Task.Run(() =>
+            //do not start more than 1 set of tasks.
+            if (listenerTasks.Any(t => t.Status == TaskStatus.Running)) return;
+            listenerTasks.Clear();
+            foreach (var pipeName in PipeNames)
             {
+                var name = pipeName;
+                listenerTasks.Add(Task.Run(() => RunListener(name)));
+            }
+        }
+
+        private void RunListener(string pipeName)
+        {
                 while (true)
                 {
                     try
                     {
                         var resetStreamEvent = new AutoResetEvent(false);
-                        var stream = new NamedPipeServerStream("NowPlayingV2SPIPE", PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
+                        var stream = new NamedPipeServerStream(pipeName, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
                         stream.BeginWaitForConnection(ar =>
                         {
                             //WaitOne(0) returns true when state is set
-                            if (stopEvent.WaitOne(0))
-                            {
-                                //Called when stopping task.
-                                streamStopWait.Set();
-                                return;
-                            }
+                            if (stopEvent.WaitOne(0)) return;
                             //Must do this to connect to client.
                             stream.EndWaitForConnection(ar);
                             if (!stream.IsConnected) return;
@@ -106,16 +113,15 @@ namespace NowPlayingCore.NowPlaying
                     }
                     catch { }
                 }
-            });
         }
 
         public void StopPipeListener()
         {
-            if (listenerTask?.Status == TaskStatus.Running)
+            if (listenerTasks.Any(t => t.Status == TaskStatus.Running))
             {
                 stopEvent.Set();
-                //Wait until stream disposes successfully
-                streamStopWait.WaitOne(Timeout.Infinite);
+                try { Task.WaitAll(listenerTasks.ToArray(), TimeSpan.FromSeconds(5)); }
+                catch { /* shutting down anyway */ }
                 stopEvent.Reset();
             }
         }
