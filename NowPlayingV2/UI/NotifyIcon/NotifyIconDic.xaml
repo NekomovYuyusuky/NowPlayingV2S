@@ -19,8 +19,6 @@
                 <Separator />
                 <MenuItem x:Name="OnOpenSetting" Header="設定画面を開く(_S)" />
                 <MenuItem x:Name="OnAppExit" Header="なうぷれV2Sを終了する(_E)" />
-                <Separator x:Name="UpdateMenuSeparator" Visibility="Collapsed" />
-                <MenuItem x:Name="UpdateMenu" Header="アップデートのお知らせを開く(_U)" FontWeight="Bold" Visibility="Collapsed" />
             </ContextMenu>
         </tb:TaskbarIcon.ContextMenu>
     </tb:TaskbarIcon>

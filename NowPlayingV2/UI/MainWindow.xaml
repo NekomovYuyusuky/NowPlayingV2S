@@ -175,8 +175,6 @@
                                             </DataTemplate>
                                         </ComboBox.ItemTemplate>
                                     </ComboBox>
-                                    <Label Content="アップデート" FontSize="20" FontWeight="Bold" />
-                                    <CheckBox Content="起動時にアプリケーションのアップデートを確認する" IsChecked="{Binding CheckUpdate}" />
                                 </StackPanel>
                             </Border>
                         </ScrollViewer>

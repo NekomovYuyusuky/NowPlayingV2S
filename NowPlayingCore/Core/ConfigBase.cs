@@ -11,7 +11,6 @@ namespace NowPlayingCore.Core
     public class ConfigBase
     {
         public ObservableCollection<AccountContainer> accountList = new ObservableCollection<AccountContainer>();
-        public bool CheckUpdate { get; set; } = true;
         public bool EnableAutoTweet { get; set; } = false;
         public bool EnablePostDelay { get; set; } = false;
         public bool EnableTimePostDelay { get; set; } = false;

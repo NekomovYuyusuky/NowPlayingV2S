@@ -9,7 +9,6 @@ using NowPlayingCore.NowPlaying;
 using NowPlayingV2.Core;
 using NowPlayingV2.UI.NotifyIcon;
 using NowPlayingV2.Spotify;
-using NowPlayingV2.Updater;
 
 namespace NowPlayingV2
 {
@@ -36,8 +35,6 @@ namespace NowPlayingV2
                 PipeListener.StaticPipeListener ?? throw new InvalidOperationException(), ConfigStore.StaticConfig);
             //Init Notify Icon
             NotifyIconManager.NotifyIconSingleton.InitIcon();
-            //Check update
-            new UpdateChecker(NotifyIconManager.NotifyIconSingleton).CheckUpdateAsync();
             //Start Spotify sources (SMTC / Web API, per settings)
             SpotifyCoordinator.Start();
         }
