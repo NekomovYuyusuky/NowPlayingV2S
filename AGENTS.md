@@ -2,7 +2,7 @@
 
 tumugin/NowPlayingV2 のフォーク。Spotifyからも曲情報を拾えるようにした。
 取得方式は本体組み込み（追加の常駐プロセスなし）、SMTC + Web API 両対応（2026-12-30決定・実装）。
-開発はメイン機WSL ~/coding/NowPlayingV2（opencodeからも触る）。作業ブランチはタスクごとに切る（current: prune-unused-features）。
+開発はメイン機WSL ~/coding/NowPlayingV2（opencodeからも触る）。作業ブランチはタスクごとに切る（current: master）。
 
 ## ビルド
 
@@ -12,6 +12,16 @@ tumugin/NowPlayingV2 のフォーク。Spotifyからも曲情報を拾えるよ�
   （PluginTestは実プラグインからのパイプ送信を待つ手動テスト）
 - 発行: ~/.dotnet/dotnet publish NowPlayingV2/NowPlayingV2.csproj -c Release -r win-x64 --self-contained true -p:EnableWindowsTargeting=true
 - 実行・実機確認はWindows側。WSLではビルドと単体テストまで
+
+## CI
+
+- GitHub Actions（.github/workflows/build.yml）が master への push・pull_request・手動実行（workflow_dispatch）で動く
+- ステップ: テスト（PluginTest除外）→ 本体 publish（win-x64自己完結）→ プラグイン MSBuild → artifact アップロード
+- artifact名 NowPlayingV2S に publish/app と publish/plugin/foo_nowplayingv2.dll が入る
+- プラグインは Win32・v143・WindowsTargetPlatformVersion=10.0 でビルドする（x64は不可。SDK側プロジェクトが
+  Win32構成のみでshared.libもx86、foobar2000は32ビットアプリのためプラグインもWin32必須）
+- MSBuild失敗時は msbuild.log の error 行を ::error:: アノテーションとして出力する。
+  ジョブページ（未認証でも閲覧可）からエラーを特定できる。ログ本体は認証が必要
 
 ## 構造
 
@@ -46,7 +56,9 @@ tumugin/NowPlayingV2 のフォーク。Spotifyからも曲情報を拾えるよ�
   アプリ名称をなうぷれV2S、パイプ名を NowPlayingV2SPIPE に変更した（prune-unused-features）。
   foo_nowplayingv2（C++、Qt非依存）はパイプ名同期済み。Qtの代わりにWin32の名前付きパイプと
   手書きJSON・自前base64エンコーダ（util.h、SDK非依存の純粋関数なのでg++で単体テスト可能）を使う。
-  ビルドはWindows+VS(MSVC v142)+foobar2000 SDK submoduleが必要。
+  SDKは git submodule update --init foo_nowplayingv2/SDK で取得。ローカルビルドはWindows+VSが必要（CIは自動ビルド）。
+  プラグインのvcxprojからATLHelpersのProjectReferenceを除去済み（ATL未使用。SDK側がwtl NuGet残骸を
+  参照しておりNuGet restore無しの環境でビルドが失敗するため）。
   WSLではmingw-w64-g++でSDKコピーへのパッチ（MSVC固有条件の除去）を当ててsyntax checkまで可能
 - Mastodon投稿は要実機確認
 - config.json と spotify-token.bin はトークンを含むためコミット禁止（.gitignore済み）
