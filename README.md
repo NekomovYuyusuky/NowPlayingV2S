@@ -13,6 +13,7 @@ foobar2000で#NowPlayingするWindows向けアプリ(Mastodon対応)
 - アプリ名称をなうぷれV2Sに変更
 - Spotify対応を追加(後述)
 - Twitter連携、iTunes向けプラグイン、MusicBee向けプラグイン、アップデーターを削除
+- foobar2000プラグイン(foo_nowplayingv2)からQt依存を削除(Win32 APIと標準C++のみでビルド可能)
 - 名前付きパイプ名を NowPlayingTunesV2PIPE → NowPlayingV2SPIPE に変更(foobar2000プラグインも同名で接続するため、プラグインは再ビルドして入れ替えてください)
 
 # ビルド方法
@@ -20,7 +21,13 @@ foobar2000で#NowPlayingするWindows向けアプリ(Mastodon対応)
 なうぷれV2Sの本体(NowPlayingV2)、共通ライブラリ(NowPlayingCore)、単体テスト(NowPlayingV2UTest)が入っています。
 
 ## foo_nowplayingv2/foo_nowplayingv2.sln
-ビルドに静的ビルドされたQt5Coreとfoobar2000 SDKが必要になります。無ければビルドしてプロジェクトの設定を編集してライブラリまでのパスを正しく設定してください。
+Qtなどの外部ライブラリは不要です(名前付きパイプ送信とJSON/base64はWin32 APIと標準C++のみ)。
+ビルドにはVisual Studio(MSVC v142)とfoobar2000 SDKが必要です。SDKはgit submoduleなので先に取得してください:
+
+```
+git submodule update --init foo_nowplayingv2/SDK
+```
+
 
 # Spotify対応(フォークでの追加)
 

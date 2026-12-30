@@ -44,6 +44,9 @@ tumugin/NowPlayingV2 のフォーク。Spotifyからも曲情報を拾えるよ�
   vivid_rabbitテーマは旧キーを自前定義している
 - 2027-01にTwitter連携・iTunesプラグイン・MusicBeeプラグイン・アップデーターを削除し、
   アプリ名称をなうぷれV2S、パイプ名を NowPlayingV2SPIPE に変更した（prune-unused-features）。
-  foo_nowplayingv2（C++/Qt5）はパイプ名同期済みなものの、ビルドはWindows+VS+foobar2000 SDK+Qt5が必要
+  foo_nowplayingv2（C++、Qt非依存）はパイプ名同期済み。Qtの代わりにWin32の名前付きパイプと
+  手書きJSON・自前base64エンコーダ（util.h、SDK非依存の純粋関数なのでg++で単体テスト可能）を使う。
+  ビルドはWindows+VS(MSVC v142)+foobar2000 SDK submoduleが必要。
+  WSLではmingw-w64-g++でSDKコピーへのパッチ（MSVC固有条件の除去）を当ててsyntax checkまで可能
 - Mastodon投稿は要実機確認
 - config.json と spotify-token.bin はトークンを含むためコミット禁止（.gitignore済み）
