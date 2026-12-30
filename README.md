@@ -3,17 +3,24 @@
 ![Github All Releases](https://img.shields.io/github/downloads/tumugin/NowPlayingV2/total.svg)
 [![Build status](https://ci.appveyor.com/api/projects/status/1336dspwjeqeuenj/branch/master?svg=true)](https://ci.appveyor.com/project/tumugin/nowplayingv2)
 
-# NowPlayingV2(なうぷれTunesV2)
-iTunes,MusicBee,foobar2000で#NowPlayingするWindows向けアプリ(Twitter・Mastodon対応)
+# NowPlayingV2(なうぷれV2S)
+foobar2000で#NowPlayingするWindows向けアプリ(Mastodon対応)
+
+このプロジェクト: https://github.com/NekomovYuyusuky/NowPlayingV2
+
+上流(tumugin/NowPlayingV2)からの変更点:
+
+- アプリ名称をなうぷれV2Sに変更
+- Spotify対応を追加(後述)
+- Twitter連携、iTunes向けプラグイン、MusicBee向けプラグイン、アップデーターを削除
+- 名前付きパイプ名を NowPlayingTunesV2PIPE → NowPlayingV2SPIPE に変更(foobar2000プラグインも同名で接続するため、プラグインは再ビルドして入れ替えてください)
 
 # ビルド方法
 ## NowPlayingV2.sln
-なうぷれTunesV2の本体部分と各プレイヤー向けのプラグインが入っています。
-
-iTunes向けプラグイン(iTunesNPPlugin)のみiTunesのCOMコンポーネントがビルドする環境に登録されていないと正常にビルドできません。(必要なければビルドから外してください)
+なうぷれV2Sの本体(NowPlayingV2)、共通ライブラリ(NowPlayingCore)、単体テスト(NowPlayingV2UTest)が入っています。
 
 ## foo_nowplayingv2/foo_nowplayingv2.sln
-ビルドに静的ビルドされたQt5Coreが必要になります。無ければビルドしてプロジェクトの設定を編集してライブラリまでのパスを正しく設定してください。
+ビルドに静的ビルドされたQt5Coreとfoobar2000 SDKが必要になります。無ければビルドしてプロジェクトの設定を編集してライブラリまでのパスを正しく設定してください。
 
 # Spotify対応(フォークでの追加)
 
@@ -29,7 +36,7 @@ iTunes向けプラグイン(iTunesNPPlugin)のみiTunesのCOMコンポーネン�
 1. [Spotify開発者ダッシュボード](https://developer.spotify.com/dashboard)でアプリを作成します(Web APIにチェック)。開発者モードのアプリは、所有者がSpotify Premiumである必要があります。アプリ名は任意です(本家と区別できる名前が無難です。例: `NowPlayingV2S`、説明: `Personal fork of tumugin/NowPlayingV2 with Spotify playback detection for posting #NowPlaying.`)。
 2. Redirect URIに次を**そのまま**登録します: `http://127.0.0.1:53682/callback`
 3. アプリのUser Managementに、自分自身(名前とSpotifyアカウントのメールアドレス)を追加します。開発者モードでは最大5ユーザーまでです。
-4. NowPlayingV2の「基本設定」で発行されたClient IDを入力し、「Spotify Web APIで再生を拾う」を有効化して「Spotify認可」ボタンを押します。ブラウザで認可すると完了です。
+4. なうぷれV2Sの「基本設定」で発行されたClient IDを入力し、「Spotify Web APIで再生を拾う」を有効化して「Spotify認可」ボタンを押します。ブラウザで認可すると完了です。
 5. リフレッシュトークンは実行ファイルと同じフォルダの `spotify-token.bin` に、Windows DPAPI(CurrentUser)で暗号化して保存されます。平文では保存されません。
 
 認可で使うスコープは `user-read-currently-playing` のみです。

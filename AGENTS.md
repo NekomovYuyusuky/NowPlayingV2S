@@ -2,7 +2,7 @@
 
 tumugin/NowPlayingV2 のフォーク。Spotifyからも曲情報を拾えるようにした。
 取得方式は本体組み込み（追加の常駐プロセスなし）、SMTC + Web API 両対応（2026-12-30決定・実装）。
-開発はメイン機WSL ~/coding/NowPlayingV2（opencodeからも触る）。作業ブランチ spotify-support。
+開発はメイン機WSL ~/coding/NowPlayingV2（opencodeからも触る）。作業ブランチはタスクごとに切る（current: prune-unused-features）。
 
 ## ビルド
 
@@ -16,13 +16,13 @@ tumugin/NowPlayingV2 のフォーク。Spotifyからも曲情報を拾えるよ�
 ## 構造
 
 - 本体 NowPlayingV2 (WPF, net10.0-windows10.0.19041.0) + NowPlayingCore (netstandard2.1、Linuxでテスト可能に維持)
-- プレイヤー側プラグインは曲情報JSONを名前付きパイプ NowPlayingTunesV2PIPE へ送る
+- プレイヤー側プラグインは曲情報JSONを名前付きパイプ NowPlayingV2SPIPE へ送る
   キー: title / albumartist / artist / trackcount / album / albumart(base64) / composer / year / group
-- 受信は NowPlayingCore/NowPlaying/PipeListener.cs、投稿は AutoTweet.cs（Twitter/Mastodon）
+- 受信は NowPlayingCore/NowPlaying/PipeListener.cs、投稿は AutoTweet.cs（Mastodon）
 - 本体内ソースは PipeListener.EmitSongInfo() で同じ経路へ発行する
-- iTunesプラグインは本体が子プロセスとして起動・終了させる形（NowPlayingV2/Plugin/ITunesPlugin.cs）
 - 設定は NowPlayingCore/Core/ConfigBase.cs、起動処理は NowPlayingV2/App.xaml.cs
-  設定ファイルは実行ファイル直下の config.json（既存形式と互換維持）
+  設定ファイルは実行ファイル直下の config.json（既存形式と互換維持。
+  旧版のTwitterアカウント情報は ConfigStore.LoadConfig() で読み込み時に除外する）
 
 ## Spotify実装
 
@@ -39,8 +39,11 @@ tumugin/NowPlayingV2 のフォーク。Spotifyからも曲情報を拾えるよ�
 
 - 上流は2019-11-13で停止。2026-12-30に .NET 10 へ移植済み
   （MahApps.Metro 2.4.11、Hardcodet.NotifyIcon.Wpf 2.0.1、Newtonsoft.Json 13.0.4 等。
-  CoreTweet 1.0.0.483 / Mastonet 1.8.0 は設定互換のため据え置き）
+  Mastonet 1.8.0 は据え置き。CoreTweet はTwitter連携削除時に除去済み）
 - MahApps 2.xで辞書パスとブラシキーが変わったため、DefaultStyle.xamlに1.xキー互換エイリアスあり。
   vivid_rabbitテーマは旧キーを自前定義している
-- Twitter投稿はCoreTweet時代のもので現行X APIでは動かない見込み。Mastodonは要実機確認
+- 2027-01にTwitter連携・iTunesプラグイン・MusicBeeプラグイン・アップデーターを削除し、
+  アプリ名称をなうぷれV2S、パイプ名を NowPlayingV2SPIPE に変更した（prune-unused-features）。
+  foo_nowplayingv2（C++/Qt5）はパイプ名同期済みなものの、ビルドはWindows+VS+foobar2000 SDK+Qt5が必要
+- Mastodon投稿は要実機確認
 - config.json と spotify-token.bin はトークンを含むためコミット禁止（.gitignore済み）
