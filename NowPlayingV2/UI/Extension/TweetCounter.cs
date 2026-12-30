@@ -16,7 +16,7 @@ namespace NowPlayingV2.UI.Extension
         {
             var account = value[1] as AccountContainer;
             return (account?.MaxTweetLength - account?.CountText(value[0] as string ?? throw new ArgumentException()))?.ToString() ??
-                   (280 - TwitterAccount.CountTextStatic(value[0] as string ?? throw new ArgumentException())).ToString();
+                   (500 - MastodonAccount.CountTextStatic(value[0] as string ?? throw new ArgumentException())).ToString();
         }
 
         public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)

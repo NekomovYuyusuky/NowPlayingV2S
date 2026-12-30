@@ -24,6 +24,7 @@ namespace NowPlayingV2.Core
         {
             var bary = System.IO.File.ReadAllBytes(ConfigPath);
             var rawjson = Encoding.UTF8.GetString(bary);
+            rawjson = RemoveLegacyTwitterAccounts(rawjson);
             var deserializerSettings = new JsonSerializerSettings()
             {
                 TypeNameHandling = TypeNameHandling.Auto,
@@ -32,6 +33,25 @@ namespace NowPlayingV2.Core
             };
             return JsonConvert.DeserializeObject<Config>(rawjson, deserializerSettings) ??
                    throw new Exception("null config is not allowed!!!!");
+        }
+
+        /// <summary>
+        /// Removes Twitter account entries written by older versions.
+        /// TwitterAccount no longer exists, so leaving them in would make
+        /// deserialization of $type fail.
+        /// </summary>
+        private static string RemoveLegacyTwitterAccounts(string rawjson)
+        {
+            var json = JObject.Parse(rawjson);
+            if (json["accountList"] is not JArray accounts) return rawjson;
+            for (var i = accounts.Count - 1; i >= 0; i--)
+            {
+                if (accounts[i]?["$type"]?.ToString().Contains("TwitterAccount") == true)
+                {
+                    accounts.RemoveAt(i);
+                }
+            }
+            return json.ToString();
         }
 
         public static void SaveConfig(Config cfg)

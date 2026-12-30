@@ -74,11 +74,6 @@ namespace NowPlayingV2.UI
             });
         }
 
-        private void OnAddAccountClick(object sender, RoutedEventArgs e)
-        {
-            (new UI.OAuthWindow()).ShowDialog();
-        }
-
         private async void OnUpdateAccountClick(object sender, RoutedEventArgs e)
         {
             var res = await this.ShowMessageAsync("アカウント情報を更新しますか？", "アカウントの名前やIDの情報を再取得しますか？",
