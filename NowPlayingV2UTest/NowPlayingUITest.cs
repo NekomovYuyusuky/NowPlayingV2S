@@ -1,12 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using NowPlayingCore.Core;
-using NowPlayingV2.Core;
-using NowPlayingV2.Matsuri;
-using NowPlayingV2.UI.Extension;
 using Xunit;
 
 namespace NowPlayingV2UTest
@@ -16,7 +13,6 @@ namespace NowPlayingV2UTest
         [Fact]
         public void TestTweetCounter()
         {
-            var tweetcounter = new TweetCounter();
             //should be 8
             var yabuki_kana = "矢吹可奈";
             Assert.Equal(8, TwitterAccount.CountTextStatic(yabuki_kana));
