@@ -262,3 +262,6 @@ __pycache__/
 
 # Ruby
 vendor/bundler/
+# Local config / tokens (never commit)
+config.json
+spotify-token.bin

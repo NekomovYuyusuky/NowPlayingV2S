@@ -1,0 +1,46 @@
+# NowPlayingV2 (fork) 開発メモ
+
+tumugin/NowPlayingV2 のフォーク。Spotifyからも曲情報を拾えるようにした。
+取得方式は本体組み込み（追加の常駐プロセスなし）、SMTC + Web API 両対応（2026-12-30決定・実装）。
+開発はメイン機WSL ~/coding/NowPlayingV2（opencodeからも触る）。作業ブランチ spotify-support。
+
+## ビルド
+
+- 公式 .NET SDK 10.0.405 が ~/.dotnet にある（Ubuntu版dotnetはWindowsDesktop SDKが無く使えない）
+- 本体: ~/.dotnet/dotnet build NowPlayingV2/NowPlayingV2.csproj -p:EnableWindowsTargeting=true
+- テスト: ~/.dotnet/dotnet test NowPlayingV2UTest/NowPlayingV2UTest.csproj --filter "Category!=PluginTest"
+  （PluginTestは実プラグインからのパイプ送信を待つ手動テスト）
+- 発行: ~/.dotnet/dotnet publish NowPlayingV2/NowPlayingV2.csproj -c Release -r win-x64 --self-contained true -p:EnableWindowsTargeting=true
+- 実行・実機確認はWindows側。WSLではビルドと単体テストまで
+
+## 構造
+
+- 本体 NowPlayingV2 (WPF, net10.0-windows10.0.19041.0) + NowPlayingCore (netstandard2.1、Linuxでテスト可能に維持)
+- プレイヤー側プラグインは曲情報JSONを名前付きパイプ NowPlayingTunesV2PIPE へ送る
+  キー: title / albumartist / artist / trackcount / album / albumart(base64) / composer / year / group
+- 受信は NowPlayingCore/NowPlaying/PipeListener.cs、投稿は AutoTweet.cs（Twitter/Mastodon）
+- 本体内ソースは PipeListener.EmitSongInfo() で同じ経路へ発行する
+- iTunesプラグインは本体が子プロセスとして起動・終了させる形（NowPlayingV2/Plugin/ITunesPlugin.cs）
+- 設定は NowPlayingCore/Core/ConfigBase.cs、起動処理は NowPlayingV2/App.xaml.cs
+  設定ファイルは実行ファイル直下の config.json（既存形式と互換維持）
+
+## Spotify実装
+
+- NowPlayingCore/Spotify/: SpotifyTrackMapper（Web API JSON→SongInfo、純粋関数）、
+  SpotifyArbitrator（SMTC優先・Web API補完・重複排除、純粋ロジック、単体テストあり）
+- NowPlayingV2/Spotify/: SmtcSpotifySource（Windows.Media.Control、Spotifyセッション購読+30秒heartbeat）、
+  SpotifyWebApiSource（currently-playingポーリング、PKCE認可、loopback http://127.0.0.1:53682/callback、
+  リフレッシュトークンは spotify-token.bin にDPAPI暗号化保存、平文・ログ出力禁止）、
+  SpotifyCoordinator（調停・ジャケットDL・EmitSongInfo、設定変更は再起動なしで反映）
+- 既定: SMTC有効、Web API無効（Client ID設定後に有効化+認可）
+- 調停: SMTC再生中はWeb API抑制。同じ曲は連続発行しない。A-B-Aの60秒以内の戻りも抑制
+
+## 注意
+
+- 上流は2019-11-13で停止。2026-12-30に .NET 10 へ移植済み
+  （MahApps.Metro 2.4.11、Hardcodet.NotifyIcon.Wpf 2.0.1、Newtonsoft.Json 13.0.4 等。
+  CoreTweet 1.0.0.483 / Mastonet 1.8.0 は設定互換のため据え置き）
+- MahApps 2.xで辞書パスとブラシキーが変わったため、DefaultStyle.xamlに1.xキー互換エイリアスあり。
+  vivid_rabbitテーマは旧キーを自前定義している
+- Twitter投稿はCoreTweet時代のもので現行X APIでは動かない見込み。Mastodonは要実機確認
+- config.json と spotify-token.bin はトークンを含むためコミット禁止（.gitignore済み）

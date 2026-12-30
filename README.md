@@ -14,3 +14,39 @@ iTunes向けプラグイン(iTunesNPPlugin)のみiTunesのCOMコンポーネン�
 
 ## foo_nowplayingv2/foo_nowplayingv2.sln
 ビルドに静的ビルドされたQt5Coreが必要になります。無ければビルドしてプロジェクトの設定を編集してライブラリまでのパスを正しく設定してください。
+
+# Spotify対応(フォークでの追加)
+
+本体に組み込み済みで、追加の常駐プロセスは不要です。取得方式は2つあり、両方有効にできます。
+
+- **SMTC方式**(既定で有効): Windowsのメディアコントロール経由で、同じPCのSpotifyデスクトップアプリの再生を拾います。設定不要で即時に検知します。タイトル・アーティスト・アルバム・アルバムアーティスト・ジャケット画像が取れます(発売年・作曲者・再生回数は空)。
+- **Web API方式**(既定で無効): Spotify Web APIの「現在再生中」をポーリングします(既定5秒間隔)。スマホなど別デバイスの再生も拾え、発売年も取れます。
+
+両方有効な場合、デスクトップアプリで再生中はSMTCが優先され、Web API側は抑制されます。デスクトップで再生していない時だけWeb APIが拾います。同じ曲が二重に投稿されることはありません。
+
+## Web API方式の準備
+
+1. [Spotify開発者ダッシュボード](https://developer.spotify.com/dashboard)でアプリを作成します(Web APIにチェック)。開発者モードのアプリは、所有者がSpotify Premiumである必要があります。アプリ名は任意です(本家と区別できる名前が無難です。例: `NowPlayingV2S`、説明: `Personal fork of tumugin/NowPlayingV2 with Spotify playback detection for posting #NowPlaying.`)。
+2. Redirect URIに次を**そのまま**登録します: `http://127.0.0.1:53682/callback`
+3. アプリのUser Managementに、自分自身(名前とSpotifyアカウントのメールアドレス)を追加します。開発者モードでは最大5ユーザーまでです。
+4. NowPlayingV2の「基本設定」で発行されたClient IDを入力し、「Spotify Web APIで再生を拾う」を有効化して「Spotify認可」ボタンを押します。ブラウザで認可すると完了です。
+5. リフレッシュトークンは実行ファイルと同じフォルダの `spotify-token.bin` に、Windows DPAPI(CurrentUser)で暗号化して保存されます。平文では保存されません。
+
+認可で使うスコープは `user-read-currently-playing` のみです。
+
+## ビルドと発行
+
+本体は .NET 10 (net10.0-windows10.0.19041.0) です。WSL/Linuxからもビルド確認できます。
+
+```
+dotnet build NowPlayingV2/NowPlayingV2.csproj -p:EnableWindowsTargeting=true
+dotnet test NowPlayingV2UTest/NowPlayingV2UTest.csproj --filter "Category!=PluginTest"
+```
+
+Windows向け自己完結型の発行:
+
+```
+dotnet publish NowPlayingV2/NowPlayingV2.csproj -c Release -r win-x64 --self-contained true -p:EnableWindowsTargeting=true
+```
+
+発行先は `NowPlayingV2/bin/Release/net10.0-windows10.0.19041.0/win-x64/publish/` です。
