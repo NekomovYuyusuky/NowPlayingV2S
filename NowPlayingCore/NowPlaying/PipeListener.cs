@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -31,6 +31,16 @@ namespace NowPlayingCore.NowPlaying
 
         //property
         public SongInfo? LastPlayedSong { get; private set; } = null;
+
+        /// <summary>
+        /// Emits a song from an in-process source (e.g. Spotify) through the
+        /// same path as pipe-received songs.
+        /// </summary>
+        public void EmitSongInfo(SongInfo songInfo)
+        {
+            LastPlayedSong = songInfo;
+            OnMusicPlay(songInfo);
+        }
 
         //pipe listener
         private readonly ManualResetEvent stopEvent = new ManualResetEvent(false);
@@ -73,8 +83,7 @@ namespace NowPlayingCore.NowPlaying
                             var bary = memstream.ToArray();
                             var rawjson = System.Text.Encoding.UTF8.GetString(bary);
                             var sinfo = JsonConvert.DeserializeObject<SongInfo>(rawjson);
-                            LastPlayedSong = sinfo;
-                            OnMusicPlay(sinfo);
+                            if (sinfo != null) EmitSongInfo(sinfo);
                         }, null);
 
                         //Wait for stop event

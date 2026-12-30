@@ -1,4 +1,4 @@
-﻿<Controls:MetroWindow x:Class="NowPlayingV2.UI.MainWindow"
+<Controls:MetroWindow x:Class="NowPlayingV2.UI.MainWindow"
                       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -108,6 +108,32 @@
                                     <Label Content="プラグインの設定" FontSize="20" FontWeight="Bold" />
                                     <CheckBox Content="[※要再起動]アプリケーション起動時にiTunes接続用プロセス(iTunesNPPlugin.exe)を起動する"
                                               IsChecked="{Binding EnableITunesPlugin}" />
+                                    <Label Content="Spotifyの設定" FontSize="20" FontWeight="Bold" />
+                                    <CheckBox Content="Spotifyデスクトップアプリの再生を拾う(Windowsメディアコントロール経由)"
+                                              IsChecked="{Binding EnableSpotifySmtc}"
+                                              Click="OnSpotifySettingChanged" />
+                                    <CheckBox Content="Spotify Web APIで再生を拾う(スマホなど別デバイスの再生も対象、要Premiumと開発者アプリ登録)"
+                                              IsChecked="{Binding EnableSpotifyWebApi}"
+                                              Click="OnSpotifySettingChanged" />
+                                    <StackPanel Orientation="Horizontal" Margin="20,0,0,0">
+                                        <Label Content="Spotify Client ID:" />
+                                        <TextBox Width="320"
+                                                 Controls:TextBoxHelper.Watermark="開発者ダッシュボードで発行したClient ID"
+                                                 Text="{Binding SpotifyClientId, UpdateSourceTrigger=LostFocus}"
+                                                 LostFocus="OnSpotifyClientIdLostFocus" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="20,5,0,0">
+                                        <Button Content="Spotify認可" FontSize="12" Padding="10,6"
+                                                Style="{StaticResource AccentedSquareButtonStyle}"
+                                                Click="OnSpotifyAuthorizeClick" />
+                                        <Label Content="ポーリング間隔:" Margin="20,0,0,0" />
+                                        <Controls:NumericUpDown Minimum="2" Maximum="60" Width="120"
+                                                                Value="{Binding SpotifyPollIntervalSecond}"
+                                                                StringFormat="{}{0:N0} sec" />
+                                    </StackPanel>
+                                    <Label Margin="20,0,0,0">
+                                        <TextBlock x:Name="SpotifyStatusText" TextWrapping="WrapWithOverflow" />
+                                    </Label>
                                     <Label Content="自動ツイートの設定" FontSize="20" FontWeight="Bold" />
                                     <CheckBox Content="自動ツイートを有効化する" IsChecked="{Binding EnableAutoTweet}" />
                                     <CheckBox Content="遅延ツイートを有効化する(途中で曲が変わった場合はツイートをキャンセルします)"

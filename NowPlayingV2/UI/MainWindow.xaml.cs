@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -9,6 +9,7 @@ using NowPlayingCore.Core;
 using NowPlayingCore.NowPlaying;
 using NowPlayingV2.Core;
 using NowPlayingV2.Matsuri;
+using NowPlayingV2.Spotify;
 using NowPlayingV2.UI.Theme;
 using NowPlayingV2.UI.View;
 
@@ -52,6 +53,9 @@ namespace NowPlayingV2.UI
             {
                 UpdatePlayingSongView(PipeListener.StaticPipeListener.LastPlayedSong);
             }
+
+            SpotifyStatusText.Text = SpotifyCoordinator.Status;
+            SpotifyCoordinator.StatusChanged += OnSpotifyStatusChanged;
 
             if (ConfigStore.StaticConfig.HintDiagClosed)
             {
@@ -106,6 +110,7 @@ namespace NowPlayingV2.UI
                     "PipeListener.StaticPipeListener must be initialized before calling this method.");
             }
 
+            SpotifyCoordinator.StatusChanged -= OnSpotifyStatusChanged;
             PipeListener.StaticPipeListener.OnMusicPlay -= UpdatePlayingSongView;
             windowInstance = null;
             ConfigStore.SaveConfig(ConfigStore.StaticConfig);
@@ -119,6 +124,35 @@ namespace NowPlayingV2.UI
         private void OnAddMastodonAccountClick(object sender, RoutedEventArgs e)
         {
             (new UI.MastodonOAuthWindow()).ShowDialog();
+        }
+
+        private void OnSpotifyStatusChanged(string status)
+        {
+            Dispatcher.Invoke(() => { SpotifyStatusText.Text = status; });
+        }
+
+        private void OnSpotifySettingChanged(object sender, RoutedEventArgs e)
+        {
+            // Binding has already updated the config; apply without restart.
+            SpotifyCoordinator.ApplySettings();
+        }
+
+        private void OnSpotifyClientIdLostFocus(object sender, RoutedEventArgs e)
+        {
+            SpotifyCoordinator.ApplySettings();
+        }
+
+        private async void OnSpotifyAuthorizeClick(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                await SpotifyCoordinator.AuthorizeAsync();
+                await this.ShowMessageAsync("Spotify認可", "Spotify認可が完了しました。");
+            }
+            catch (Exception ex)
+            {
+                await this.ShowMessageAsync("Spotify認可エラー", ex.Message);
+            }
         }
 
         private void HintOKButton(object sender, RoutedEventArgs e)

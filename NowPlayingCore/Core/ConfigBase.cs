@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -23,6 +23,11 @@ namespace NowPlayingCore.Core
         public bool EnableNoTweetOnSameAlbum { get; set; } = false;
         public bool EnableAutoDeleteText140 { get; set; } = false;
         public bool EnableITunesPlugin { get; set; } = false;
+        // Spotify (main-app integration; no extra resident process)
+        public bool EnableSpotifySmtc { get; set; } = true;
+        public bool EnableSpotifyWebApi { get; set; } = false;
+        public string SpotifyClientId { get; set; } = "";
+        public int SpotifyPollIntervalSecond { get; set; } = 5;
         public bool HintDiagClosed { get; set; } = false;
         public string TweetFormat { get; set; } = "Nowplaying $Title - $Artist #NowPlaying";
         public Visibility MastodonTootVisibility { get; set; } = Visibility.Public;

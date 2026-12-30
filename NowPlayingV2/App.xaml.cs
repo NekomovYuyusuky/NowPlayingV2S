@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
@@ -8,6 +8,7 @@ using System.Windows;
 using NowPlayingCore.NowPlaying;
 using NowPlayingV2.Core;
 using NowPlayingV2.UI.NotifyIcon;
+using NowPlayingV2.Spotify;
 using NowPlayingV2.Updater;
 
 namespace NowPlayingV2
@@ -39,6 +40,8 @@ namespace NowPlayingV2
             new UpdateChecker(NotifyIconManager.NotifyIconSingleton).CheckUpdateAsync();
             //Start iTunes Plugin
             Plugin.ITunesPlugin.Start();
+            //Start Spotify sources (SMTC / Web API, per settings)
+            SpotifyCoordinator.Start();
         }
 
         protected override void OnExit(ExitEventArgs e)
@@ -53,6 +56,8 @@ namespace NowPlayingV2
             NotifyIconManager.NotifyIconSingleton.DeleteIcon();
             //Stop iTunes Plugin
             Plugin.ITunesPlugin.Exit();
+            //Stop Spotify sources
+            SpotifyCoordinator.Stop();
         }
     }
 }
