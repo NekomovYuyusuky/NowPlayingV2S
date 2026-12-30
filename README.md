@@ -3,10 +3,11 @@
 ![Github All Releases](https://img.shields.io/github/downloads/tumugin/NowPlayingV2/total.svg)
 [![Build status](https://ci.appveyor.com/api/projects/status/1336dspwjeqeuenj/branch/master?svg=true)](https://ci.appveyor.com/project/tumugin/nowplayingv2)
 
-# NowPlayingV2(なうぷれV2S)
-foobar2000で#NowPlayingするWindows向けアプリ(Mastodon対応)
+# NowPlayingV2S(なうぷれV2S)
+NowPlayingV2のフォークです。
+foobar2000とSpotifyで#NowPlayingするWindows向けアプリ(Mastodon対応)
 
-このプロジェクト: https://github.com/NekomovYuyusuky/NowPlayingV2
+このプロジェクト: https://github.com/NekomovYuyusuky/NowPlayingV2S
 
 上流(tumugin/NowPlayingV2)からの変更点:
 
