@@ -61,7 +61,7 @@ namespace NowPlayingCore.NowPlaying
                     try
                     {
                         var resetStreamEvent = new AutoResetEvent(false);
-                        var stream = new NamedPipeServerStream("NowPlayingTunesV2PIPE", PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
+                        var stream = new NamedPipeServerStream("NowPlayingV2SPIPE", PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
                         stream.BeginWaitForConnection(ar =>
                         {
                             //WaitOne(0) returns true when state is set

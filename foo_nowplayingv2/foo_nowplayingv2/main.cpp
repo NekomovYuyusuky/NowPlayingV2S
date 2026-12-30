@@ -71,7 +71,7 @@ void play_callback_minato_yukina::on_playback_new_track(metadb_handle_ptr p_trac
 	std::thread([sendAry]
 	{
 		QLocalSocket localSocket;
-		localSocket.connectToServer("NowPlayingTunesV2PIPE", QIODevice::WriteOnly);
+		localSocket.connectToServer("NowPlayingV2SPIPE", QIODevice::WriteOnly);
 		if (!localSocket.waitForConnected(1000))
 		{
 			console::print("[foo_nowplayingv2] could not connect to socket.");

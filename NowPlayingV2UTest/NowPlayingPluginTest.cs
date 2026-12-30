@@ -19,7 +19,7 @@ namespace NowPlayingV2UTest
         [Fact]
         public void GetJsonTest()
         {
-            var stream = new NamedPipeServerStream("NowPlayingTunesV2PIPE");
+            var stream = new NamedPipeServerStream("NowPlayingV2SPIPE");
             var memstream = new MemoryStream();
             stream.WaitForConnection();
             int readret = -1;

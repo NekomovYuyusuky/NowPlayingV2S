@@ -40,7 +40,7 @@ namespace NowPlayingV2.UI
             try
             {
                 authClient = new AuthenticationClient(InstanceNameTextBox.Text);
-                registeredApp = await authClient.CreateApp("なうぷれTunes", Scope.Read | Scope.Write);
+                registeredApp = await authClient.CreateApp("なうぷれV2S", Scope.Read | Scope.Write);
                 WindowTab.SelectedIndex = 1;
             }
             catch (Exception ex)

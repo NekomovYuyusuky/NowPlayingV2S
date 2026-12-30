@@ -11,7 +11,7 @@
                       Background="{DynamicResource WindowBackgroundBrush}"
                       GlowBrush="{DynamicResource AccentColorBrush}"
                       mc:Ignorable="d"
-                      Title="なうぷれTunesV2" Height="486.207" Width="810.345" Loaded="Window_Loaded"
+                      Title="なうぷれV2S" Height="486.207" Width="810.345" Loaded="Window_Loaded"
                       ResizeMode="CanMinimize"
                       Closed="Window_Closed" ShowMaxRestoreButton="False">
     <Window.Resources>
