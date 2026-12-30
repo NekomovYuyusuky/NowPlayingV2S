@@ -11,7 +11,7 @@
                       mc:Ignorable="d"
                       GlowBrush="{DynamicResource AccentColorBrush}"
                       ResizeMode="CanMinimize"
-                      Title="Tweet" Height="235" Width="612.549" Loaded="WindowLoaded">
+                      Title="Post" Height="235" Width="612.549" Loaded="WindowLoaded">
     <Window.Resources>
         <serica:AccountListConv x:Key="AListConv" />
         <serica:TweetCounter x:Key="TCounter" />
@@ -37,7 +37,7 @@
                 </TextBlock.Text>
             </TextBlock>
         </Grid>
-        <Button Content="ツイート" HorizontalAlignment="Left" Margin="523,164,0,0" VerticalAlignment="Top" Width="75"
+        <Button Content="ポスト" HorizontalAlignment="Left" Margin="523,164,0,0" VerticalAlignment="Top" Width="75"
                 Style="{StaticResource AccentedSquareButtonStyle}"
                 Click="OnTweetClick">
             <Button.IsEnabled>
@@ -55,7 +55,7 @@
                 </DataTemplate>
             </ComboBox.ItemTemplate>
         </ComboBox>
-        <CheckBox x:Name="EnableImageTweetCBox" Content="アルバムアートを添付してツイートする" HorizontalAlignment="Left"
+        <CheckBox x:Name="EnableImageTweetCBox" Content="アルバムアートを添付してポストする" HorizontalAlignment="Left"
                   Margin="322,169,0,0" VerticalAlignment="Top" />
         <rio:MastodonVisibilitySelector Margin="256,166,298,0" x:Name="MastodonVisibilitySelector" MastodonVisibility="{Binding Value}" VerticalAlignment="Top"/>
     </Grid>

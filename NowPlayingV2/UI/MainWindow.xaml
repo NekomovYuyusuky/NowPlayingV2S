@@ -91,7 +91,7 @@
                                             <Setter Property="FontSize" Value="15" />
                                         </Style>
                                     </StackPanel.Resources>
-                                    <Label Content="ツイート形式の設定" FontSize="20" FontWeight="Bold" />
+                                    <Label Content="ポスト形式の設定" FontSize="20" FontWeight="Bold" />
                                     <TextBox
                                         Controls:TextBoxHelper.Watermark="example) Nowplaying $Title - $Artist #NowPlaying"
                                         AcceptsReturn="True"
@@ -127,9 +127,9 @@
                                     <Label Margin="20,0,0,0">
                                         <TextBlock x:Name="SpotifyStatusText" TextWrapping="WrapWithOverflow" />
                                     </Label>
-                                    <Label Content="自動ツイートの設定" FontSize="20" FontWeight="Bold" />
-                                    <CheckBox Content="自動ツイートを有効化する" IsChecked="{Binding EnableAutoTweet}" />
-                                    <CheckBox Content="遅延ツイートを有効化する(途中で曲が変わった場合はツイートをキャンセルします)"
+                                    <Label Content="自動ポストの設定" FontSize="20" FontWeight="Bold" />
+                                    <CheckBox Content="自動ポストを有効化する" IsChecked="{Binding EnableAutoTweet}" />
+                                    <CheckBox Content="遅延ポストを有効化する(途中で曲が変わった場合はポストをキャンセルします)"
                                               IsChecked="{Binding EnablePostDelay}" />
                                     <StackPanel Orientation="Horizontal" Margin="20,0,0,0">
                                         <Label Content="遅延させる秒数:" />
@@ -137,7 +137,7 @@
                                                                 Value="{Binding PostDelaySecond}" Width="150"
                                                                 StringFormat="{}{0:N0} sec" />
                                     </StackPanel>
-                                    <CheckBox Content="前回のツイートから一定時間経過していない場合はツイートしない"
+                                    <CheckBox Content="前回のポストから一定時間経過していない場合はポストしない"
                                               IsChecked="{Binding EnableTimePostDelay}" />
                                     <StackPanel Orientation="Horizontal" Margin="20,0,0,0">
                                         <Label Content="経過時間(分単位):" />
@@ -152,12 +152,12 @@
                                                                 StringFormat="{}{0:N0} sec" />
                                         <Label Content="(0~59までの数値で指定)" />
                                     </StackPanel>
-                                    <CheckBox Content="ツイートにアルバムアートを添付する" IsChecked="{Binding EnableTweetWithAlbumArt}" />
+                                    <CheckBox Content="ポストにアルバムアートを添付する" IsChecked="{Binding EnableTweetWithAlbumArt}" />
                                     <CheckBox Content="前回再生した曲とアルバムが同じだったらアルバムアートを添付しない"
                                               IsChecked="{Binding EnableNoAlbumArtworkOnSameAlbum}" />
-                                    <CheckBox Content="前回再生した曲とアルバムが同じだったらツイートしない"
+                                    <CheckBox Content="前回再生した曲とアルバムが同じだったらポストしない"
                                               IsChecked="{Binding EnableNoTweetOnSameAlbum}" />
-                                    <CheckBox Content="ツイートする文字列の長さが各サービスの投稿可能最大文字数を超えた場合は自動的に削る"
+                                    <CheckBox Content="ポストする文字列の長さが各サービスの投稿可能最大文字数を超えた場合は自動的に削る"
                                               IsChecked="{Binding EnableAutoDeleteText140}" />
                                     <StackPanel Orientation="Horizontal">
                                         <Label Content="トゥートの公開範囲:" />

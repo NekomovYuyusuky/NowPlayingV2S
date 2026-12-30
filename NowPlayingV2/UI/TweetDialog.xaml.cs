@@ -106,7 +106,7 @@ namespace NowPlayingV2.UI
             {
                 if (acc == null)
                 {
-                    throw new Exception("アカウントが何も追加されていない状態でツイートすることはできません。");
+                    throw new Exception("アカウントが何も追加されていない状態でポストすることはできません。");
                 }
 
                 if (EnableImageTweetCBox.IsChecked ?? false)
@@ -138,7 +138,7 @@ namespace NowPlayingV2.UI
             }
             catch (Exception ex)
             {
-                await this.ShowMessageAsync("エラー", $"ツイート中にエラーが発生しました。\n{ex}");
+                await this.ShowMessageAsync("エラー", $"ポスト中にエラーが発生しました。\n{ex}");
                 await loadingView.CloseAsync();
             }
         }
