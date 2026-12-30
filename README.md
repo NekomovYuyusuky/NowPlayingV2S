@@ -1,5 +1,4 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-![GitHub release](https://img.shields.io/github/release/tumugin/NowPlayingV2.svg)
 [![build](https://github.com/NekomovYuyusuky/NowPlayingV2S/actions/workflows/build.yml/badge.svg)](https://github.com/NekomovYuyusuky/NowPlayingV2S/actions/workflows/build.yml)
 
 # NowPlayingV2S(なうぷれV2S)
