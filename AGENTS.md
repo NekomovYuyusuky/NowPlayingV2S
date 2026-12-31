@@ -71,3 +71,9 @@ tumugin/NowPlayingV2 のフォーク。Spotifyからも曲情報を拾えるよ�
 - Mastodon投稿は要実機確認
 - Misskey投稿は実サーバー未検証（テストアカウントがないため。リクエスト形式はMisskey API仕様に準拠）
 - config.json と spotify-token.bin はトークンを含むためコミット禁止（.gitignore済み）
+
+## 作業の進め方 (opencode / Qwen4)
+
+- 作業前に一度Planモードで相談し、計画の承認を得てから着手する
+- Buildモードで即作業してよいのは、文言変更など「どこをいじるか」が確定している変更のみ
+- 設計判断を含む作業は、計画提示 -> レビュー -> 実装 の順を守る
