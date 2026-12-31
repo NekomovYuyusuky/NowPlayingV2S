@@ -13,7 +13,7 @@ namespace NowPlayingV2UTest
         {
             var url = MisskeyApi.BuildMiAuthUrl("misskey.example", "session-guid");
             Assert.Equal(
-                "https://misskey.example/miauth/session-guid?name=なうぷれV2S&permission=write:notes,write:drive",
+                "https://misskey.example/miauth/session-guid?name=%E3%81%AA%E3%81%86%E3%81%B7%E3%82%8CV2S&permission=write:notes,write:drive",
                 url);
         }
 

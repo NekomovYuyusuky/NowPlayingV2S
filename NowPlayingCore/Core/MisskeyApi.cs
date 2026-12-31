@@ -21,7 +21,7 @@ namespace NowPlayingCore.Core
         /// 例: https://misskey.example/miauth/{session}?name=なうぷれV2S&amp;permission=write:notes,write:drive
         /// </summary>
         public static string BuildMiAuthUrl(string host, string session)
-            => $"https://{host}/miauth/{session}?name={AppName}&permission={MiAuthPermission}";
+            => $"https://{host}/miauth/{session}?name={Uri.EscapeDataString(AppName)}&permission={MiAuthPermission}";
 
         /// <summary>
         /// MiAuthチェックAPIのURLを組み立てる。
