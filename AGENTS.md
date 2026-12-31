@@ -31,8 +31,13 @@ tumugin/NowPlayingV2 のフォーク。Spotifyからも曲情報を拾えるよ�
   名前空間は旧来どおり NowPlayingV2) + NowPlayingCore (netstandard2.1、Linuxでテスト可能に維持)
 - プレイヤー側プラグインは曲情報JSONを名前付きパイプ NowPlayingV2SPIPE へ送る
   キー: title / albumartist / artist / trackcount / album / albumart(base64) / composer / year / group
-- 受信は NowPlayingCore/NowPlaying/PipeListener.cs、投稿は AutoTweet.cs（Mastodon）
+- 受信は NowPlayingCore/NowPlaying/PipeListener.cs、投稿は AutoTweet.cs（Mastodon/Misskey）
 - 本体内ソースは PipeListener.EmitSongInfo() で同じ経路へ発行する
+- Misskey対応: NowPlayingCore/Core/MisskeyAccount.cs（MastodonAccountと同型、HttpClient直書き。
+  MiAuth認可・トークンは config.json に平文保存。MaxTweetLength 3000、公開範囲 public 固定）
+  リクエスト組み立ての純粋関数は MisskeyApi.cs（MiAuth URL、notes/create ボディ、単体テストあり）、
+  HTTP通信は MisskeyClient.cs（MiAuthチェック、ドライブアップロード込み）。
+  本体の認可UIは NowPlayingV2S/UI/MisskeyAuthWindow.xaml（ホスト入力 -> ブラウザで認可 -> 完了ボタンでcheck -> 追加）
 - 設定は NowPlayingCore/Core/ConfigBase.cs、起動処理は NowPlayingV2S/App.xaml.cs
   設定ファイルは実行ファイル直下の config.json（既存形式と互換維持。
   旧版のTwitterアカウント情報は ConfigStore.LoadConfig() で読み込み時に除外する）
@@ -64,4 +69,5 @@ tumugin/NowPlayingV2 のフォーク。Spotifyからも曲情報を拾えるよ�
   参照しておりNuGet restore無しの環境でビルドが失敗するため）。
   WSLではmingw-w64-g++でSDKコピーへのパッチ（MSVC固有条件の除去）を当ててsyntax checkまで可能
 - Mastodon投稿は要実機確認
+- Misskey投稿は実サーバー未検証（テストアカウントがないため。リクエスト形式はMisskey API仕様に準拠）
 - config.json と spotify-token.bin はトークンを含むためコミット禁止（.gitignore済み）

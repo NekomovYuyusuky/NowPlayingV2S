@@ -3,7 +3,7 @@
 
 # NowPlayingV2S(なうぷれV2S)
 NowPlayingV2のフォークです。
-foobar2000とSpotifyで#NowPlayingするWindows向けアプリ(Mastodon対応)
+foobar2000とSpotifyで#NowPlayingするWindows向けアプリ(Mastodon/Misskey対応)
 
 このプロジェクト: https://github.com/NekomovYuyusuky/NowPlayingV2S
 
@@ -11,6 +11,7 @@ foobar2000とSpotifyで#NowPlayingするWindows向けアプリ(Mastodon対応)
 
 - アプリ名称をなうぷれV2Sに変更
 - Spotify対応を追加(後述)
+- Misskey対応を追加(後述)
 - Twitter連携、iTunes向けプラグイン、MusicBee向けプラグイン、アップデーターを削除
 - foobar2000プラグイン(foo_nowplayingv2)からQt依存を削除(Win32 APIと標準C++のみでビルド可能)
 - 名前付きパイプ名を NowPlayingTunesV2PIPE → NowPlayingV2SPIPE に変更(foobar2000プラグインも同名で接続するため、プラグインは再ビルドして入れ替えてください)
@@ -46,6 +47,25 @@ git submodule update --init foo_nowplayingv2/SDK
 5. リフレッシュトークンは実行ファイルと同じフォルダの `spotify-token.bin` に、Windows DPAPI(CurrentUser)で暗号化して保存されます。平文では保存されません。
 
 認可で使うスコープは `user-read-currently-playing` のみです。
+
+# Misskey対応(フォークでの追加)
+
+Mastodonに加えてMisskeyインスタンスへ投稿できます。認可はMiAuthを使うため、インスタンス側でのアプリ登録は不要です。
+
+## アカウントの追加
+
+1. 「アカウント」タブの「アカウント追加(Misskey)」ボタン押し、認証するインスタンスのホストを入力します(例: `misskey.io`)。
+2. 「次のステップに進む」を押すとブラウザでMiAuth認可ページが開きます。インスタンスにログインし、`write:notes` と `write:drive` 権限を許可します。
+3. なうぷれV2Sに戻って「認証完了・アカウントを追加する」ボタンを押すと、トークンを受け取ってアカウントが追加されます。
+
+受け取ったトークンは実行ファイルと同じフォルダの `config.json` に平文で保存されます(Mastodonアカウントと同じ扱い)。
+
+## 注意
+
+- **実サーバーへの投稿は未検証です**(テスト用アカウントがないため)。APIリクエストの形式はMisskey APIの仕様に従っていますが、投稿に失敗したらIssueに報告してください。
+- 1投稿の最大文字数は3000文字固定です(Misskey既定。インスタンスによって異なる場合があります)。
+- 投稿の公開範囲は "public" 固定です。Mastodon用の公開範囲設定はMisskeyアカウントには適用されません。
+- アルバムアートを添付する場合、画像を先にドライブへアップロードし、返ったIDを投稿に添付します。
 
 ## ビルドと発行
 
