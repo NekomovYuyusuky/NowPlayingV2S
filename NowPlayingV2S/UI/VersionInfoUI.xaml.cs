@@ -29,7 +29,11 @@ namespace NowPlayingV2.UI
         private void UserControl_Loaded(object sender, RoutedEventArgs e)
         {
             var asm = System.Reflection.Assembly.GetExecutingAssembly();
-            var ver = asm.GetName().Version?.ToString() ?? "unknown version";
+            //4桁のAssemblyVersion(例: 2.1.0.0)ではなく3桁(例: 2.1.0)で表示する
+            var asmVersion = asm.GetName().Version;
+            var ver = asmVersion == null
+                ? "unknown version"
+                : $"{asmVersion.Major}.{asmVersion.Minor}.{asmVersion.Build}";
             var buildDate = asm.GetCustomAttribute<BuildDateAttribute>()!.DateTime.ToString("R");
             VersionLabel.Content = $"Version: {ver}\nBuildDate: {buildDate}";
         }

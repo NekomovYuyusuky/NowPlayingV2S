@@ -14,7 +14,7 @@
                 <Label FontSize="15" FontWeight="Bold">
                     <TextBlock>
                         Main Project website: <Hyperlink NavigateUri="https://github.com/tumugin/NowPlayingV2" RequestNavigate="Hyperlink_RequestNavigate">https://github.com/tumugin/NowPlayingV2</Hyperlink><LineBreak />
-                        This Project website: <Hyperlink NavigateUri="https://github.com/NekomovYuyusuky/NowPlayingV2" RequestNavigate="Hyperlink_RequestNavigate">https://github.com/NekomovYuyusuky/NowPlayingV2</Hyperlink>
+                        This Project website: <Hyperlink NavigateUri="https://github.com/NekomovYuyusuky/NowPlayingV2S" RequestNavigate="Hyperlink_RequestNavigate">https://github.com/NekomovYuyusuky/NowPlayingV2S</Hyperlink>
                     </TextBlock>
                 </Label>
             </StackPanel>
