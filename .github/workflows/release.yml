@@ -25,6 +25,10 @@ jobs:
       - name: Publish app
         run: dotnet publish NowPlayingV2S/NowPlayingV2S.csproj -c Release -r win-x64 --self-contained true --nologo -o publish/app
 
+      - name: Include license notices
+        shell: pwsh
+        run: Copy-Item LICENSE, THIRD-PARTY-NOTICES.md publish/app
+
       - name: Build foobar2000 plugin
         shell: pwsh
         run: |
